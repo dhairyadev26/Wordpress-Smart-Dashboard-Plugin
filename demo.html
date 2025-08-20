@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WP Smart Dashboard - Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f0f0f1;
+            color: #1d2327;
+        }
+        
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid #dcdcde;
+            border-radius: 4px;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.04);
+        }
+        
+        .demo-header {
+            padding: 20px;
+            border-bottom: 1px solid #dcdcde;
+            background: #2271b1;
+            color: #fff;
+        }
+        
+        .demo-header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .demo-header p {
+            margin: 8px 0 0 0;
+            opacity: 0.9;
+        }
+        
+        .wp-smart-dashboard-container {
+            padding: 20px;
+        }
+        
+        /* Include the main CSS styles */
+        .wp-smart-dashboard-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e1e1e1;
+        }
+        
+        .wp-smart-dashboard-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .wp-smart-dashboard-section-title {
+            margin: 0 0 20px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1d2327;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .dashicons {
+            width: 18px;
+            height: 18px;
+            background: #2271b1;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        .wp-smart-dashboard-period {
+            font-weight: 400;
+            color: #646970;
+            font-size: 12px;
+        }
+        
+        .wp-smart-dashboard-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .wp-smart-dashboard-stat-card {
+            background: #f6f7f7;
+            border: 1px solid #dcdcde;
+            border-radius: 4px;
+            padding: 15px 12px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        
+        .wp-smart-dashboard-stat-card:hover {
+            background: #f0f0f1;
+            border-color: #8c8f94;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1d2327;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #646970;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+        
+        .wp-smart-dashboard-chart-container {
+            margin: 20px 0;
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #dcdcde;
+            border-radius: 4px;
+        }
+        
+        .wp-smart-dashboard-chart-container h4 {
+            margin: 0 0 15px 0;
+            font-size: 14px;
+            color: #1d2327;
+            font-weight: 600;
+        }
+        
+        .wp-smart-dashboard-chart-container canvas {
+            max-height: 250px;
+        }
+        
+        .wp-smart-dashboard-recent-activity {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .recent-posts, .recent-comments {
+            background: #f6f7f7;
+            border: 1px solid #dcdcde;
+            border-radius: 4px;
+            padding: 15px;
+        }
+        
+        .recent-posts h4, .recent-comments h4 {
+            margin: 0 0 12px 0;
+            font-size: 13px;
+            color: #1d2327;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .recent-posts ul, .recent-comments ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        
+        .recent-posts li, .recent-comments li {
+            padding: 8px 0;
+            border-bottom: 1px solid #dcdcde;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .recent-posts li:last-child, .recent-comments li:last-child {
+            border-bottom: none;
+        }
+        
+        .recent-posts a, .recent-comments a {
+            color: #2271b1;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .recent-activity-meta {
+            color: #646970;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+        
+        .wp-smart-dashboard-server-info {
+            background: #f6f7f7;
+            border: 1px solid #dcdcde;
+            border-radius: 4px;
+            padding: 20px;
+        }
+        
+        .server-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .server-info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #dcdcde;
+        }
+        
+        .server-info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .server-info-item label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1d2327;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .server-info-item span {
+            font-size: 13px;
+            color: #646970;
+            font-family: monospace;
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1px solid #dcdcde;
+        }
+        
+        .demo-footer {
+            padding: 20px;
+            border-top: 1px solid #dcdcde;
+            background: #f6f7f7;
+            text-align: center;
+            color: #646970;
+        }
+        
+        @media (max-width: 768px) {
+            .wp-smart-dashboard-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .wp-smart-dashboard-recent-activity {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-header">
+            <h1>🔥 WP Smart Dashboard</h1>
+            <p>A comprehensive WordPress plugin showcasing analytics, blog stats, and server health</p>
+        </div>
+        
+        <div class="wp-smart-dashboard-container">
+            <!-- Analytics Section -->
+            <div class="wp-smart-dashboard-section">
+                <h3 class="wp-smart-dashboard-section-title">
+                    <span class="dashicons"></span>
+                    Website Analytics
+                    <small class="wp-smart-dashboard-period">(Last 30 days)</small>
+                </h3>
+                
+                <div class="wp-smart-dashboard-stats-grid">
+                    <div class="wp-smart-dashboard-stat-card">
+                        <div class="stat-value">12.4K</div>
+                        <div class="stat-label">Page Views</div>
+                    </div>
+                    
+                    <div class="wp-smart-dashboard-stat-card">
+                        <div class="stat-value">8.2K</div>
+                        <div class="stat-label">Unique Visitors</div>
+                    </div>
+                    
+                    <div class="wp-smart-dashboard-stat-card">
+                        <div class="stat-value">42.5%</div>
+                        <div class="stat-label">Bounce Rate</div>
+                    </div>
+                    
+                    <div class="wp-smart-dashboard-stat-card">
+                        <div class="stat-value">3m 24s</div>
+                        <div class="stat-label">Avg. Session</div>
+                    </div>
+                </div>
+                
+                <div class="wp-smart-dashboard-chart-container">
+                    <canvas id="analytics-chart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            
+            <!-- Blog Stats Section -->
+            <div class="wp-smart-dashboard-section">
+                <h3 class="wp-smart-dashboard-section-title">
+                    <span class="dashicons"></span>
+                    Blog Statistics
+                </h3>
+                
+                <div class="wp-smart-dashboard-stats-grid">
+                    <div class="wp-smart-dashboard-stat-card">
+                        <div class="stat-value">156</div>
+                        <div class="stat-label">Published Posts</div>
+                    </div>
+                    
+                    <div class="wp-smart-dashboard-stat-card">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Draft Posts</div>
+                    </div>
+                    
+                    <div class="wp-smart-dashboard-stat-card">
+                        <div class="stat-value">1.2K</div>
+                        <div class="stat-label">Comments</div>
+                    </div>
+                    
+                    <div class="wp-smart-dashboard-stat-card">
+                        <div class="stat-value">45</div>
+                        <div class="stat-label">Users</div>
+                    </div>
+                </div>
+                
+                <div class="wp-smart-dashboard-recent-activity">
+                    <div class="recent-posts">
+                        <h4>Recent Posts</h4>
+                        <ul>
+                            <li>
+                                <a href="#">Getting Started with WordPress Development</a>
+                                <div class="recent-activity-meta">by John Doe on Aug 19, 2025</div>
+                            </li>
+                            <li>
+                                <a href="#">Advanced PHP Techniques</a>
+                                <div class="recent-activity-meta">by Jane Smith on Aug 18, 2025</div>
+                            </li>
+                            <li>
+                                <a href="#">Building REST APIs</a>
+                                <div class="recent-activity-meta">by Mike Johnson on Aug 17, 2025</div>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="recent-comments">
+                        <h4>Recent Comments</h4>
+                        <ul>
+                            <li>
+                                Great article! Very helpful for beginners.
+                                <div class="recent-activity-meta">by <strong>Sarah Wilson</strong> on <a href="#">Getting Started Guide</a></div>
+                            </li>
+                            <li>
+                                Thanks for sharing these techniques.
+                                <div class="recent-activity-meta">by <strong>Tom Brown</strong> on <a href="#">Advanced PHP</a></div>
+                            </li>
+                            <li>
+                                Could you add more examples?
+                                <div class="recent-activity-meta">by <strong>Lisa Chen</strong> on <a href="#">REST API Tutorial</a></div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="wp-smart-dashboard-chart-container">
+                    <h4>Posts per Month</h4>
+                    <canvas id="posts-chart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            
+            <!-- Server Health Section -->
+            <div class="wp-smart-dashboard-section">
+                <h3 class="wp-smart-dashboard-section-title">
+                    <span class="dashicons"></span>
+                    Server Health
+                </h3>
+                
+                <div class="wp-smart-dashboard-server-info">
+                    <div class="server-info-grid">
+                        <div class="server-info-item">
+                            <label>PHP Version:</label>
+                            <span>8.1.12</span>
+                        </div>
+                        
+                        <div class="server-info-item">
+                            <label>WordPress Version:</label>
+                            <span>6.3.1</span>
+                        </div>
+                        
+                        <div class="server-info-item">
+                            <label>MySQL Version:</label>
+                            <span>8.0.34</span>
+                        </div>
+                        
+                        <div class="server-info-item">
+                            <label>Memory Limit:</label>
+                            <span>512M</span>
+                        </div>
+                        
+                        <div class="server-info-item">
+                            <label>Memory Usage:</label>
+                            <span>45.2 MB</span>
+                        </div>
+                        
+                        <div class="server-info-item">
+                            <label>Disk Usage:</label>
+                            <span>23% (2.1 GB free)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="demo-footer">
+            <p><strong>WP Smart Dashboard</strong> - Demonstrating WordPress development skills with PHP, MySQL, JavaScript, REST API, and modern web technologies.</p>
+        </div>
+    </div>
+
+    <script>
+        // Analytics Chart
+        const analyticsCtx = document.getElementById('analytics-chart').getContext('2d');
+        new Chart(analyticsCtx, {
+            type: 'line',
+            data: {
+                labels: ['Aug 1', 'Aug 5', 'Aug 10', 'Aug 15', 'Aug 20'],
+                datasets: [{
+                    label: 'Page Views',
+                    data: [320, 450, 380, 520, 410],
+                    borderColor: '#2271b1',
+                    backgroundColor: 'rgba(34, 113, 177, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Unique Visitors',
+                    data: [210, 290, 240, 340, 260],
+                    borderColor: '#d63638',
+                    backgroundColor: 'rgba(214, 54, 56, 0.1)',
+                    tension: 0.4,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Posts Chart
+        const postsCtx = document.getElementById('posts-chart').getContext('2d');
+        new Chart(postsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['May 2025', 'Jun 2025', 'Jul 2025', 'Aug 2025'],
+                datasets: [{
+                    label: 'Posts Published',
+                    data: [12, 18, 15, 22],
+                    backgroundColor: 'rgba(34, 113, 177, 0.8)',
+                    borderColor: '#2271b1',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
